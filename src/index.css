@@ -96,11 +96,11 @@ dialog.manager-dialog {
 :root {
   font-family: "Segoe UI",Arial,sans-serif;
   color: var(--ink);
-  background: var(--paper);
+  background: var(--sand);
   font-synthesis: none;
   --green: #15803D;
   --deep: #174B36;
-  --sand: #F8F6F1;
+  --sand: #F3E9D8;
   --amber: #D97706;
   --line: #E5E7EB;
   --muted: #475569;
@@ -118,6 +118,7 @@ dialog.manager-dialog {
 
 body {
   margin: 0;
+  background: var(--sand);
 }
 
 html {
