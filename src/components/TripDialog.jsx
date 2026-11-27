@@ -73,7 +73,7 @@ export function ManagerDialog({ t, lang, onClose }) {
 export default function TripDialog({ mode, initial, t, lang, currency, price, onClose, onBook }) {
   const requestKey=useRef(crypto.randomUUID())
   const [trip,setTrip]=useState(initial)
-  const [guest,setGuest]=useState({name:'',country:'',channel:'WhatsApp',contact:'',date:''})
+  const [guest,setGuest]=useState({name:'',country:'',channel:'WhatsApp',contact:'',date:'',wish:''})
   const [refNo,setRefNo]=useState('')
   const [busy,setBusy]=useState(false)
   const [error,setError]=useState(false)
@@ -90,12 +90,13 @@ export default function TripDialog({ mode, initial, t, lang, currency, price, on
     guest.date && t('Tour date: ', 'Дата тура: ') + guest.date,
     guest.name && t('Name: ', 'Имя: ') + guest.name,
     guest.country && t('Country: ', 'Страна: ') + guest.country,
-    guest.contact && guest.channel + ': ' + guest.contact
+    guest.contact && guest.channel + ': ' + guest.contact,
+    guest.wish && t('One free wish: ', 'Пожелание к поездке: ') + guest.wish
   ].filter(Boolean).join('\n')
   async function submit(e) {
     e.preventDefault()
     if(busy)return
-    const submittedGuest={...guest,date:new FormData(e.currentTarget).get('date')}
+    const submittedGuest={...guest,wish:guest.wish.trim(),date:new FormData(e.currentTarget).get('date')}
     setGuest(submittedGuest)
     setBusy(true);setError(false)
     try {
@@ -119,7 +120,8 @@ export default function TripDialog({ mode, initial, t, lang, currency, price, on
       <label className="field">{t('Tour date','Дата тура')}<input type="date" name="date" min={almatyToday()} required defaultValue={guest.date} onInput={e=>fill('date',e.currentTarget.value)} onBlur={e=>fill('date',e.currentTarget.value)}/></label>
       <label className="field">{t('Guests','Количество гостей')}<select value={trip.guests} onChange={e=>setTrip({...trip,guests:Number(e.target.value)})}>{Array.from({length:15},(_,i)=><option key={i+1}>{i+1}</option>)}</select></label>
       <label className="field">{t('Travel style','Формат')}<select value={trip.format} onChange={e=>setTrip({...trip,format:e.target.value})}><option value="jeep">{t('Private jeep','Индивидуальный джип')}</option><option value="bus">{t('Group bus','Групповой автобус')}</option></select></label>
-      <label className="field">{t('Pickup','Место встречи')}<select value={trip.transfer} onChange={e=>setTrip({...trip,transfer:e.target.value})}><option value="hotel">{t('Almaty hotel','Отель в Алматы')}</option><option value="airport">{t('Airport','Аэропорт')}</option></select></label></div>
+      <label className="field">{t('Pickup','Место встречи')}<select value={trip.transfer} onChange={e=>setTrip({...trip,transfer:e.target.value})}><option value="hotel">{t('Almaty hotel','Отель в Алматы')}</option><option value="airport">{t('Airport','Аэропорт')}</option></select></label>
+      <label className="field wish-field">{t('One free wish for your trip (optional)','Одно пожелание к поездке (необязательно)')}<textarea maxLength={300} value={guest.wish} placeholder={t('A sunrise stop, extra time for photos, a special request…','Встреча рассвета, время для фотографий или особое пожелание…')} onChange={e=>fill('wish',e.target.value)}/></label></div>
       <div className="summary"><span>{t('Group total','Итого за группу')}</span><strong>{total}</strong></div>
       {error&&<p role="alert">{t('Could not register the request. Please retry or send the details on WhatsApp.','Не удалось зарегистрировать заявку. Попробуйте снова или отправьте данные в WhatsApp.')}</p>}
       <div className="modal-buttons"><button disabled={busy} className="btn amber" type="submit">{busy?t('Sending…','Отправляем…'):t('Send request','Отправить заявку')}</button>{wa}</div></form></>}

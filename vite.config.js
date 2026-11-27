@@ -17,6 +17,7 @@ function valid({ key, trip, guest, lang, currency }) {
     Number.isInteger(trip.guests) && trip.guests >= 1 && trip.guests <= 15 &&
     ['hotel','airport'].includes(trip.transfer) && ['WhatsApp','Telegram','Email'].includes(guest.channel) &&
     isText(guest.name,80) && isText(guest.country,80) && isText(guest.contact,120) &&
+    (guest.wish === undefined || guest.wish === '' || isText(guest.wish,300)) &&
     (guest.channel !== 'Email' || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(guest.contact)) &&
     /^\d{4}-\d{2}-\d{2}$/.test(guest.date) && Number.isFinite(date.getTime()) &&
     date.toISOString().startsWith(guest.date) && guest.date >= almatyToday()
