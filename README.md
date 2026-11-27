@@ -9,6 +9,8 @@ npm ci
 npm run dev
 ```
 
+To run the production build locally, use `npm run build` followed by `npm start`.
+
 ## Deploy to Render
 
 This repository includes a Render Blueprint in `render.yaml`. In Render, choose **New → Blueprint**, connect this GitHub repository, and apply the `almaty-travel` service. Render will build the Vite app and start its preview server, which also provides the `/api/bookings` endpoint.

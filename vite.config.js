@@ -94,5 +94,5 @@ function bookingApi(server) {
 export default defineConfig({
   plugins:[react(),tailwindcss(),{name:'tour-requests',configureServer:bookingApi,configurePreviewServer:bookingApi}],
   server:{host:'127.0.0.1',fs:{deny:['.env','.env.*','*.{crt,pem}','**/.git/**','**/.bookings/**','**/work/**','**/outputs/**']}},
-  preview:{host:'127.0.0.1'}
+  preview:{host:'0.0.0.0',port:Number(process.env.PORT)||4173}
 })
