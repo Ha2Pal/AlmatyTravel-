@@ -1,5 +1,13 @@
 @import "tailwindcss";
 
+html {
+  scroll-behavior: smooth;
+}
+
+:target {
+  scroll-margin-top: 90px;
+}
+
 .copyright {
   align-items: center;
   flex-wrap: wrap;
@@ -254,6 +262,12 @@ header {
 
 .header-tools {
   gap: 16px;
+}
+
+.wallet-error {
+  color: #b42318;
+  font-size: .85rem;
+  margin: 0 auto 10px;
 }
 
 .currency {

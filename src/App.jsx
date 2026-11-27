@@ -6,6 +6,7 @@ import Catalog from './components/Catalog'
 import Calculator from './components/Calculator'
 import TripDialog, { ManagerDialog } from './components/TripDialog'
 import { company, defaultTrip, money, reviews } from './data'
+import { connectWallet } from './journal'
 
 function readPref(key, values) {
   try { const saved=localStorage.getItem(key);if(values.includes(saved))return saved } catch {}
@@ -17,6 +18,8 @@ export default function App() {
   const [slide,setSlide]=useState(0)
   const [trip,setTrip]=useState(defaultTrip)
   const [modal,setModal]=useState(null)
+  const [address,setAddress]=useState('')
+  const [walletError,setWalletError]=useState('')
   const t=(en,ru)=>lang==='en'?en:ru
   const price=amount=>money(amount,currency,lang)
   useEffect(()=>{
@@ -37,9 +40,21 @@ export default function App() {
   const photo=gallery[slide]
   const postcard=postcards[slide]
   function show(mode,tour,format) {setModal({mode,trip:{...defaultTrip,tourId:tour.id,format:format==='bus'?'bus':'jeep'}})}
+  async function handleConnectWallet() {
+    try {
+      setAddress(await connectWallet())
+      setWalletError('')
+    } catch (error) {
+      setWalletError(error.code===4001
+        ? t('Wallet connection was cancelled.','Подключение кошелька отменено.')
+        : error.message==='NO_WALLET'
+          ? t('Install MetaMask to connect a wallet.','Установите MetaMask, чтобы подключить кошелёк.')
+          : t('Could not connect the wallet. Please try again.','Не удалось подключить кошелёк. Попробуйте ещё раз.'))
+    }
+  }
   const wa=company.whatsapp+'?text='+encodeURIComponent(t('Hello! I am planning a trip from Almaty.','Здравствуйте! Я планирую поездку из Алматы.'))
-  return <div id="top"><a className="skip" href="#main">{t('Skip to content','Перейти к содержимому')}</a>
-    <Header {...{lang,setLang,currency,setCurrency,t}}/>
+  return <div id="home"><a className="skip" href="#main">{t('Skip to content','Перейти к содержимому')}</a>
+    <Header {...{lang,setLang,currency,setCurrency,t,address,walletError}} onConnect={handleConnectWallet}/>
     <main id="main"><section className="hero"><div className="wrap hero-grid"><div className="hero-copy">
       <div className="location-chip"><MapPin size={14}/>{t('ALMATY, KAZAKHSTAN','АЛМАТЫ, КАЗАХСТАН')}</div>
       {lang==='en'?<><h1>Discover <em>Kazakhstan<span>.</span></em></h1><p className="hero-lead">Private jeep tours &amp; small-group bus trips</p></>:<h1 className="ru-title">Индивидуальные джип-туры и автобусные экскурсии <em>по Казахстану</em><small>для иностранных гостей</small></h1>}
@@ -59,7 +74,7 @@ export default function App() {
     <section id="reviews" className="section wrap"><div className="section-head"><div className="eyebrow"><span/>{t('GUEST REVIEWS','ОТЗЫВЫ ГОСТЕЙ')}</div><h2>{t('Stories from our guests','Впечатления наших гостей')}</h2></div><div className="reviews-grid">{reviews.map(r=><figure className="review" key={r.name}><span className="stars">★★★★★</span><blockquote>“{r.text[lang]}”</blockquote><figcaption><span className="initial">{r.name[0]}</span><div><strong>{r.name}</strong><small>{r.tour[lang]} · {new Intl.DateTimeFormat(lang,{month:'short',year:'numeric',timeZone:'UTC'}).format(new Date(r.date))}</small></div></figcaption></figure>)}</div>
     <a className="review-link" href={company.reviews} target="_blank" rel="noreferrer">{t('Read guest reviews on Google','Прочитать отзывы в Google')}</a>
     <div className="why"><h3>{t('Why international guests choose us','Почему иностранные гости выбирают нас')}</h3><div>{[[ShieldCheck,t('Travel insurance','Страховка')],[FileCheck2,t('Official tour agreement','Официальный договор')],[MessageCircle,t('24/7 WhatsApp support','Поддержка 24/7 в WhatsApp')]].map(([Icon,title])=><span key={title}><Icon size={18}/>{title}</span>)}</div></div></section>
-    </main><footer id="contacts"><div className="wrap footer-grid"><div><Logo/><p>{t('Welcoming guests from ','Принимаем гостей из ')}{company.regions[lang]} {t('since 2011.','с 2011 года.')}</p></div>
+    </main><footer id="contacts"><div id="about" className="wrap footer-grid"><div><Logo/><p>{t('Welcoming guests from ','Принимаем гостей из ')}{company.regions[lang]} {t('since 2011.','с 2011 года.')}</p></div>
     <div><h3>{t('Contact our team','Контакты')}</h3><a href={'tel:'+company.tel}><Phone/>{company.phone}</a><a href={'mailto:'+company.email}><Mail/>{company.email}</a><a href="https://www.instagram.com/kazakhstan_travel/" target="_blank" rel="noreferrer"><Instagram/>{company.instagram}</a></div><div><h3>{t('Plan a tour from Almaty','Подобрать тур из Алматы')}</h3><a className="btn green" href={wa} target="_blank" rel="noreferrer"><MessageCircle size={17}/>{t('Chat on WhatsApp','Написать в WhatsApp')}</a></div></div>
     <div className="wrap copyright"><span>© {new Date().getFullYear()} Kazakhstan Travel</span><button className="manager-link" aria-haspopup="dialog" onClick={()=>setModal({mode:'manager'})}><ClipboardList size={15}/>{t('Booking requests (demo)','Заявки менеджера (демо)')}</button><span>{company.domain}</span></div></footer>
     <a className="wa-float" href={wa} target="_blank" rel="noreferrer" aria-label="WhatsApp"><MessageCircle size={24}/></a>

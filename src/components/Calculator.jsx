@@ -4,7 +4,7 @@ import { tours, quote, airportFee, rates } from '../data'
 export default function Calculator({ lang,t,trip,setTrip,price,onBook,currency }) {
   const calc=quote(trip)
   function change(key,value) { setTrip(prev=>({...prev,[key]:value})) }
-  return <section id="calculator" className="calc-section"><div className="wrap calculator-grid">
+  return <section id="calculator" className="calc-section"><div id="guide" className="wrap calculator-grid">
     <div><div className="eyebrow"><span/>{t('TRIP PLANNER','ПЛАНИРОВАНИЕ')}</div><h2>{t('Calculate your trip','Рассчитайте поездку')}</h2>
       <div className="calc-fields"><label className="field">{t('Destination','Направление')}<select value={trip.tourId} onChange={e=>change('tourId',e.target.value)}>{tours.map(tour=><option key={tour.id} value={tour.id}>{tour.name[lang]}</option>)}</select></label>
       <fieldset><legend>{t('Travel style','Формат поездки')}</legend><div className="segments">{[['jeep',CarFront,t('Private jeep','Индивидуальный джип')],['bus',BusFront,t('Group bus','Групповой автобус')]].map(([id,Icon,label])=><button key={id} aria-pressed={trip.format===id} onClick={()=>change('format',id)}><Icon size={17}/>{label}</button>)}</div></fieldset>
