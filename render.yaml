@@ -1,0 +1,9 @@
+services:
+  - type: web
+    name: almaty-travel
+    runtime: node
+    plan: free
+    region: frankfurt
+    buildCommand: npm ci && npm run build
+    startCommand: npm run preview -- --host 0.0.0.0 --port $PORT
+    healthCheckPath: /
